@@ -1,0 +1,26 @@
+:root{--bg:#f2f2f7;--card:#fff;--text:#111;--dim:#6c6c72;--line:#e3e3e8;--accent:#0a66d6;--up:#13783a;--down:#c0271d;
+--c0:#2a78d6;--c1:#1a9e77;--c2:#c98500;--c3:#8456c9;--c4:#d9534f}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--dim:#9a9aa1;--line:#323236;--accent:#4b9dff;--up:#4cd07d;--down:#ff6b61}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:30px;margin-bottom:12px}h2{font-size:13px;color:var(--dim);text-transform:uppercase;margin:20px 4px 8px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row>:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row>:first-child{min-width:0;overflow-wrap:anywhere}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;gap:2px;margin:8px 0}
+.bar i{display:block;height:100%}
+button,select{font:inherit;color:var(--accent);background:var(--card);border:0;border-radius:10px;padding:10px 14px}
+button.primary{background:var(--accent);color:#fff;width:100%;font-weight:600;padding:14px;margin-top:12px}
+select{width:100%;margin-bottom:12px;color:var(--text)}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;padding:6px;font-size:14px;background:var(--bg)}.seg button.on{background:var(--accent);color:#fff}
+svg{display:block;width:100%;height:180px;touch-action:pan-y}
+details summary{cursor:pointer;list-style:none}details p{white-space:pre-wrap;margin-top:8px;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav[hidden]{display:none}
+nav button{flex:1;color:var(--dim);font-size:13px;padding:16px 0;border-radius:0}nav button.on{color:var(--accent);font-weight:700}
+.hidden-amounts .amt{filter:blur(8px);user-select:none}
