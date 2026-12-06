@@ -1,5 +1,5 @@
 const CATS = ['Cash', 'Fixed income', 'Retirement', 'Property', 'Investments'];
-const TABS = ['Overview', 'Holdings', 'History', 'Debt & Gold', 'Settings'];
+const TABS = ['Overview', 'Holdings', 'History', 'Debt/Gold', 'Demat', 'Settings'];
 const $ = (s) => document.querySelector(s);
 const view = $('#view'), nav = $('#tabs'), file = $('#file');
 let data = null, tab = 0, range = 12, pick = null, error = '';
@@ -56,10 +56,10 @@ const pages = [
       ${row('Debt', amt(-cur.debt))}</div>`;
     }
     if (data.goal) {
-      const { amount, year } = data.goal, [y, mo] = cur.month.split('-').map(Number);
-      const left = (year - y) * 12 + 12 - mo, pct = (cur.net / amount) * 100;
+      const { amount, year, month: gm = 12 } = data.goal, [y, mo] = cur.month.split('-').map(Number);
+      const left = (year - y) * 12 + gm - mo, pct = (cur.net / amount) * 100;
       const need = left > 0 && cur.net > 0 && cur.net < amount ? (Math.pow(amount / cur.net, 12 / left) - 1) * 100 : null;
-      h += `<h2>Goal</h2><div class="card"><b>${amt(amount, short)} by end of ${year}</b><div class="bar"><i style="width:${Math.min(Math.max(pct, 0), 100)}%;background:var(--accent)"></i></div>
+      h += `<h2>Goal</h2><div class="card"><b>${amt(amount, short)} by ${label(year + '-' + String(gm).padStart(2, '0'))}</b><div class="bar"><i style="width:${Math.min(Math.max(pct, 0), 100)}%;background:var(--accent)"></i></div>
       ${row('Progress', pct.toFixed(1) + '%')}${row('Remaining', amt(Math.max(amount - cur.net, 0), short))}${row('Months left', Math.max(left, 0))}
       ${need !== null ? row('Growth needed per year, savings included', need.toFixed(1) + '%') : ''}</div>`;
     }
@@ -88,6 +88,24 @@ const pages = [
       <div class="card">${l.map((x) => row(`${x.grams} g ${esc(x.purity)}<div class="dim">${x.date ? label(x.date.slice(0, 7)) : ''} ${esc(x.note)}</div>`, amt(x.value))).join('')}</div>`;
     });
     return h;
+  },
+  function demat() {
+    const d = data.demat || [];
+    if (!d.length) return '<h1>Demat</h1><p class="dim">No demat snapshots found.</p>';
+    const cur = d[d.length - 1], prev = d[d.length - 2], pl = cur.cur - cur.inv;
+    const ret = (c, i) => (i ? ((c - i) / i) * 100 : 0);
+    const dd = prev ? cur.cur - prev.cur : 0, list = d.slice(-60);
+    const pt = (k) => { const v = list.map((x) => x[k]), lo = Math.min(...list.map((x) => Math.min(x.cur, x.inv))), hi = Math.max(...list.map((x) => x.cur)), s = hi - lo || 1;
+      return v.map((n, i) => ((i / (list.length - 1 || 1)) * 340 + 5).toFixed(1) + ',' + (165 - ((n - lo) / s) * 150).toFixed(1)).join(' '); };
+    const acct = (n, i, c, col) => row(`<span class="dot" style="background:var(--c${col})"></span>${n}<div class="dim">Invested ${amt(i, short)}</div>`, `${amt(c, short)}<div class="${c < i ? 'down' : 'up'}">${ret(c, i).toFixed(1)}%</div>`);
+    return `<h1>Demat</h1><div class="card"><div class="dim">${new Date(cur.date + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</div>
+    <div class="big">${amt(cur.cur, short)}</div><div class="dim">${amt(cur.cur)}</div>
+    ${prev ? `<div><span class="${dd < 0 ? 'down' : 'up'}">${dd < 0 ? '▼' : '▲'} ${amt(Math.abs(dd), short)}</span> <span class="dim">since the previous snapshot</span></div>` : ''}</div>
+    <div class="card">${row('Invested', amt(cur.inv))}${row('Profit / loss', `<span class="${pl < 0 ? 'down' : 'up'}">${amt(pl)}</span>`)}${row('Return on money invested', `<span class="${pl < 0 ? 'down' : 'up'}">${ret(cur.cur, cur.inv).toFixed(1)}%</span>`)}</div>
+    ${list.length > 1 ? `<div class="card"><svg viewBox="0 0 350 180" preserveAspectRatio="none" role="img" aria-label="Demat current value and invested amount"><polyline points="${pt('inv')}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><polyline points="${pt('cur')}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+    <div class="row dim"><div>${list[0].date}</div><div>${cur.date}</div></div><div class="dim">Solid line: current value. Dashed line: invested.</div></div>` : ''}
+    <h2>By account</h2><div class="card">${acct('HDFC', cur.hi, cur.hc, 0)}${acct('Zerodha', cur.zi, cur.zc, 1)}</div>
+    <h2>Snapshots</h2>${d.slice().reverse().slice(0, 40).map((x) => `<div class="card">${row(`<b>${x.date}</b>${x.note ? `<div class="dim">${esc(x.note)}</div>` : ''}`, `${amt(x.cur, short)}<div class="${x.cur < x.inv ? 'down' : 'up'}">${ret(x.cur, x.inv).toFixed(1)}%</div>`)}</div>`).join('')}`;
   },
   function settings() {
     return `<h1>Settings</h1><div class="card">${row('File', esc(data.fileName))}${row('Imported', new Date(data.imported).toLocaleString('en-IN'))}${row('Latest month', label(data.months[data.months.length - 1].month))}</div>
